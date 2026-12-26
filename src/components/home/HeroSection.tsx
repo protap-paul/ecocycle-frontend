@@ -5,7 +5,10 @@ import { ArrowRight, ArrowUpRight, Truck } from "lucide-react";
 
 export default function HeroSection() {
     return (
-        <section className="relative isolate flex min-h-[760px] items-center overflow-hidden bg-[#123B2A]">
+        <section
+            id="home"
+            className="relative isolate flex min-h-[760px] items-center overflow-hidden bg-[#123B2A]"
+        >
             {/* Background Image */}
             <Image
                 src="/images/hero-waste-management.jpeg"
