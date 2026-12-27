@@ -24,7 +24,7 @@ export class ImageUploadApiError extends Error {
     }
 }
 
-// Sends the raw image bytes with the authenticated user's JWT. Cloudinary
+// Sends the raw image bytes with the authenticated user's JWT. ImgBB
 // credentials never reach the browser.
 const uploadImage = async (
     endpoint: string,
