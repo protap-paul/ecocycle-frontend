@@ -136,6 +136,20 @@ export const rejectAdminCollectionRequest = async (
     });
 };
 
+// Cancel a request before collection starts (optional reason)
+export const cancelAdminCollectionRequest = async (
+    id: string,
+    payload: { reason?: string } = {}
+): Promise<CollectionRequestWorkflowResponse> => {
+    return request<CollectionRequestWorkflowResponse>(`/${id}/cancel`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+    });
+};
+
 // Delete a request; the backend refuses when related records exist
 export const deleteAdminCollectionRequest = async (
     id: string

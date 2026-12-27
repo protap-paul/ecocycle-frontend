@@ -34,6 +34,7 @@ import {
 
 import {
     approveAdminCollectionRequest,
+    cancelAdminCollectionRequest,
     deleteAdminCollectionRequest,
     getAdminCollectionRequestById,
     reassignAdminCollectionRequest,
@@ -55,6 +56,7 @@ import {
 
 import ApproveRequestForm from "./ApproveRequestForm";
 import AssignmentDetails from "./AssignmentDetails";
+import CancelRequestDialog from "./CancelRequestDialog";
 import DeleteRequestDialog from "./DeleteRequestDialog";
 import ReassignOperatorDialog from "./ReassignOperatorDialog";
 import RejectRequestDialog from "./RejectRequestDialog";
@@ -165,6 +167,8 @@ export default function RequestDetailsModal({
         useState(false);
     const [isRejecting, setIsRejecting] = useState(false);
     const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+    const [isCancelling, setIsCancelling] = useState(false);
+    const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -335,6 +339,23 @@ export default function RequestDetailsModal({
             onRequestUpdated?.();
         } finally {
             setIsRejecting(false);
+        }
+    };
+
+    const handleAdminCancel = async (reason?: string) => {
+        setIsCancelling(true);
+
+        try {
+            const response = await cancelAdminCollectionRequest(requestId, {
+                ...(reason ? { reason } : {}),
+            });
+
+            setRequest(response.data);
+            setSuccessMessage(response.message);
+            setIsCancelDialogOpen(false);
+            onRequestUpdated?.();
+        } finally {
+            setIsCancelling(false);
         }
     };
 
@@ -573,6 +594,40 @@ export default function RequestDetailsModal({
                                 >
                                     <Ban size={15} />
                                     Reject Request
+                                </button>
+                            </section>
+                        )}
+
+                        {/* Admin cancellation before collection starts */}
+                        {canReject && (
+                            <section className="flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="flex items-start gap-2.5">
+                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                                        <Ban size={18} />
+                                    </div>
+
+                                    <div>
+                                        <h3 className="text-sm font-bold text-forest">
+                                            Cancel This Request
+                                        </h3>
+
+                                        <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                                            Allowed before collection starts.
+                                            The customer and assigned operator
+                                            are notified.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setIsCancelDialogOpen(true)
+                                    }
+                                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-white px-4 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-50"
+                                >
+                                    <Ban size={15} />
+                                    Cancel Request
                                 </button>
                             </section>
                         )}
@@ -1154,6 +1209,15 @@ export default function RequestDetailsModal({
                     isSubmitting={isRejecting}
                     onReject={handleReject}
                     onClose={() => setIsRejectDialogOpen(false)}
+                />
+            )}
+
+            {isCancelDialogOpen && request && (
+                <CancelRequestDialog
+                    request={request}
+                    isSubmitting={isCancelling}
+                    onCancel={handleAdminCancel}
+                    onClose={() => setIsCancelDialogOpen(false)}
                 />
             )}
 

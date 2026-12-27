@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/payment-result-state.test.ts tests/recycling.test.ts tests/recycling-visibility.test.ts tests/notification-utils.test.ts tests/ai-chat.test.ts tests/image-upload.test.ts tests/profile.test.ts tests/navbar-footer.test.ts tests/login-redirect.test.ts tests/google-oauth.test.ts"
+    "test": "node --test tests/payment-result-state.test.ts tests/recycling.test.ts tests/recycling-visibility.test.ts tests/notification-utils.test.ts tests/ai-chat.test.ts tests/image-upload.test.ts tests/profile.test.ts tests/navbar-footer.test.ts tests/login-redirect.test.ts tests/google-oauth.test.ts tests/error-pages.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

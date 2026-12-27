@@ -13,7 +13,7 @@ import {
 
 import PasswordInput from "@/components/auth/PasswordInput";
 import { authClient } from "@/lib/auth-client";
-import { markPasswordChanged } from "@/lib/api/auth-account";
+import { changeAccountPassword } from "@/lib/api/auth-account";
 
 export default function ChangePasswordPage() {
     const router = useRouter();
@@ -23,7 +23,6 @@ export default function ChangePasswordPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
     const [isSuccess, setIsSuccess] = useState(false);
-    const [statusNote, setStatusNote] = useState("");
 
     useEffect(() => {
         if (!isPending && !session) {
@@ -79,32 +78,13 @@ export default function ChangePasswordPage() {
         setIsSubmitting(true);
 
         try {
-            const { error } = await authClient.changePassword({
-                currentPassword,
-                newPassword,
-                revokeOtherSessions: true,
-            });
-
-            if (error) {
-                setErrorMessage(
-                    error.message ||
-                        "Unable to change your password. Please try again."
-                );
-                return;
-            }
-
-            try {
-                await markPasswordChanged();
-            } catch {
-                setStatusNote(
-                    "Your password was changed, but your account status could not be updated. Please sign out and sign in again."
-                );
-            }
-
+            await changeAccountPassword({ currentPassword, newPassword });
             setIsSuccess(true);
-        } catch {
+        } catch (error) {
             setErrorMessage(
-                "Unable to connect to the server. Please try again."
+                error instanceof Error && error.message
+                    ? error.message
+                    : "Unable to change your password. Please try again."
             );
         } finally {
             setIsSubmitting(false);
@@ -157,15 +137,6 @@ export default function ChangePasswordPage() {
                             Your temporary password has been replaced. You
                             can now use EcoCycle with your new password.
                         </p>
-
-                        {statusNote && (
-                            <p
-                                role="status"
-                                className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
-                            >
-                                {statusNote}
-                            </p>
-                        )}
 
                         <Link
                             href="/"
